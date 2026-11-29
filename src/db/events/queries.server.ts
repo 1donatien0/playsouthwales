@@ -88,7 +88,7 @@ export async function querySchedule(
 	month: string,
 	includeExcluded: boolean,
 ): Promise<ScheduleData> {
-	const [allLeagues, monthEvents, monthSets, monthRegs] = await Promise.all([
+	const [allLeagues, gridEvents, monthSets, monthRegs] = await Promise.all([
 		queryLeagues(),
 		queryGridEvents(month, includeExcluded),
 		querySets(month),
@@ -143,7 +143,7 @@ export async function querySchedule(
 	return {
 		leagues: allLeagues,
 		types: EVENT_TYPE_LABELS,
-		events: sortEventsForSchedule([...monthEvents, ...markers]),
+		events: sortEventsForSchedule([...gridEvents, ...markers]),
 	};
 }
 
