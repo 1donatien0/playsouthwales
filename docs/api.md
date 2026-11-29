@@ -110,11 +110,13 @@ Lists the National Rankings: Welsh players ordered by Championship Points.
 
 **Query parameters**
 
-| Parameter    | Type    | Description                                                            |
-| :----------- | :------ | :--------------------------------------------------------------------- |
-| `season`     | `YYYY`  | Season to return. Defaults to the current season, which starts in July |
-| `playerId`   | integer | Only this player                                                       |
-| `playerName` | string  | Only players whose name matches                                        |
+| Parameter    | Type    | Description                     |
+| :----------- | :------ | :------------------------------ |
+| `playerId`   | integer | Only this player                |
+| `playerName` | string  | Only players whose name matches |
+
+Only the current season is stored, so there is no `season` parameter.
+`season` in the response is the current season, which starts in July.
 
 **Returns** `200`:
 
@@ -131,4 +133,4 @@ Lists the National Rankings: Welsh players ordered by Championship Points.
 | `playerId` | number? | Player ID, used by the `playerId` filter |
 | `cp`       | number  | Championship Points for the season       |
 
-**Errors:** `400` for an invalid `season`, `404` for an unknown player.
+**Errors:** `400` for an invalid `playerId`, `404` for an unknown player.

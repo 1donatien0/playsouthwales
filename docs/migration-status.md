@@ -28,6 +28,3 @@ What still needs doing before the new app replaces the old stack.
 
 - A weekly event with a malformed start date produces no
   occurrences, with no warning.
-
-- Season filtering in `getRankings`. It accepts a season but ignores it,
-  because only the current season is stored.
