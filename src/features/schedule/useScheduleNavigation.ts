@@ -56,7 +56,7 @@ export function useScheduleNavigation(
 			);
 		},
 		selectDay: (dateKey: string) =>
-			updateSearch(selectDayPatch(search, month, dateKey)),
+			updateSearch(selectDayPatch(search.day, month, dateKey)),
 		changeFilter: (name: keyof EventFilters, value: string) =>
 			updateSearch(filterPatch(name, value)),
 		clearFilters: () => updateSearch(CLEARED_FILTERS),

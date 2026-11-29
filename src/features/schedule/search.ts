@@ -42,11 +42,11 @@ export function selectedDayKey(
  * month is pinned so the default (today) doesn't select it again.
  */
 export function selectDayPatch(
-	search: ScheduleSearch,
+	selectedDay: string | undefined,
 	month: string,
 	dateKey: string,
 ): ScheduleSearch {
-	return search.day === dateKey ? { day: undefined, month } : { day: dateKey };
+	return selectedDay === dateKey ? { day: undefined, month } : { day: dateKey };
 }
 
 /** The event filters encoded in the schedule search. */

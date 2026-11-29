@@ -25,14 +25,13 @@ describe("selectedDayKey", () => {
 
 describe("selectDayPatch", () => {
 	it("selects a day that is not selected", () => {
-		assert.deepEqual(selectDayPatch({}, "2026-03", "2026-03-10"), {
+		assert.deepEqual(selectDayPatch(undefined, "2026-03", "2026-03-10"), {
 			day: "2026-03-10",
 		});
 	});
 
 	it("deselects the selected day and pins the month so today does not re-select", () => {
-		const search = { day: "2026-03-10" };
-		assert.deepEqual(selectDayPatch(search, "2026-03", "2026-03-10"), {
+		assert.deepEqual(selectDayPatch("2026-03-10", "2026-03", "2026-03-10"), {
 			day: undefined,
 			month: "2026-03",
 		});
