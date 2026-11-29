@@ -25,6 +25,30 @@ export function validateScheduleSearch(
 	};
 }
 
+/**
+ * The day shown as selected. A `day` in the URL always wins; with neither `day`
+ * nor `month` in the URL, today is selected (as the old app did).
+ */
+export function selectedDayKey(
+	search: ScheduleSearch,
+	today: string,
+): string | undefined {
+	if (search.day) return search.day;
+	return search.month === undefined ? today : undefined;
+}
+
+/**
+ * The patch for clicking `dateKey`. Clicking the selected day deselects it; the
+ * month is pinned so the default (today) doesn't select it again.
+ */
+export function selectDayPatch(
+	search: ScheduleSearch,
+	month: string,
+	dateKey: string,
+): ScheduleSearch {
+	return search.day === dateKey ? { day: undefined, month } : { day: dateKey };
+}
+
 /** The event filters encoded in the schedule search. */
 export function filtersFromSearch(search: ScheduleSearch): EventFilters {
 	return { league: search.league, eventType: search.type, game: search.game };

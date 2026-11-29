@@ -1,7 +1,12 @@
 import { useState } from "react";
 import type { EventFilters } from "#/lib/events";
 import { currentMonthKey, shiftMonth, todayDateKey } from "#/lib/month";
-import { CLEARED_FILTERS, filterPatch, type ScheduleSearch } from "./search";
+import {
+	CLEARED_FILTERS,
+	filterPatch,
+	type ScheduleSearch,
+	selectDayPatch,
+} from "./search";
 
 type SwipeDirection = "left" | "right" | "up" | "down" | null;
 
@@ -51,7 +56,7 @@ export function useScheduleNavigation(
 			);
 		},
 		selectDay: (dateKey: string) =>
-			updateSearch({ day: search.day === dateKey ? undefined : dateKey }),
+			updateSearch(selectDayPatch(search, month, dateKey)),
 		changeFilter: (name: keyof EventFilters, value: string) =>
 			updateSearch(filterPatch(name, value)),
 		clearFilters: () => updateSearch(CLEARED_FILTERS),

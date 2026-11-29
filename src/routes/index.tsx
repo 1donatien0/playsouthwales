@@ -8,6 +8,7 @@ import SelectedDaySection from "#/features/calendar/components/SelectedDaySectio
 import { getSchedule } from "#/features/schedule/schedule.functions";
 import {
 	filtersFromSearch,
+	selectedDayKey,
 	validateScheduleSearch,
 } from "#/features/schedule/search";
 import { selectSchedule } from "#/features/schedule/select";
@@ -16,14 +17,18 @@ import {
 	useScheduleNavigation,
 } from "#/features/schedule/useScheduleNavigation";
 import { createLeagueMap } from "#/lib/events";
-import { currentMonthKey, formatMonth } from "#/lib/month";
+import { currentMonthKey, formatMonth, todayDateKey } from "#/lib/month";
 import { pageMeta } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 
 export const Route = createFileRoute("/")({
 	validateSearch: validateScheduleSearch,
 	loaderDeps: ({ search }) => ({ month: search.month ?? currentMonthKey() }),
-	loader: ({ deps }) => getSchedule({ data: deps }),
+	// "Today" is taken on the server and passed down, so SSR and hydration agree.
+	loader: async ({ deps }) => ({
+		...(await getSchedule({ data: deps })),
+		today: todayDateKey(),
+	}),
 	head: () =>
 		pageMeta("Event Schedule", {
 			path: "/",
@@ -36,9 +41,10 @@ export const Route = createFileRoute("/")({
 function SchedulePage() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
-	const { leagues, types, events } = Route.useLoaderData();
+	const { leagues, types, events, today } = Route.useLoaderData();
 	const { month } = Route.useLoaderDeps();
 	const { monthName, year } = formatMonth(month);
+	const selectedDay = selectedDayKey(search, today);
 
 	const updateSearch: UpdateScheduleSearch = (patch, options) =>
 		navigate({
@@ -56,7 +62,11 @@ function SchedulePage() {
 		selectDay,
 		changeFilter,
 		clearFilters,
-	} = useScheduleNavigation(month, search, updateSearch);
+	} = useScheduleNavigation(
+		month,
+		{ ...search, day: selectedDay },
+		updateSearch,
+	);
 
 	const { league, type, game } = search;
 	const filters = useMemo(
@@ -65,8 +75,8 @@ function SchedulePage() {
 	);
 	const leagueMap = useMemo(() => createLeagueMap(leagues), [leagues]);
 	const schedule = useMemo(
-		() => selectSchedule(events, filters, month, search.day),
-		[events, filters, month, search.day],
+		() => selectSchedule(events, filters, month, selectedDay),
+		[events, filters, month, selectedDay],
 	);
 
 	return (
@@ -108,7 +118,7 @@ function SchedulePage() {
 								events={schedule.calendar}
 								leagueMap={leagueMap}
 								types={types}
-								selectedDateKey={search.day}
+								selectedDateKey={selectedDay}
 								onSelectDay={selectDay}
 							/>
 						</div>
@@ -119,7 +129,7 @@ function SchedulePage() {
 							)}
 						>
 							<SelectedDaySection
-								selectedDateKey={search.day}
+								selectedDateKey={selectedDay}
 								selectedDayEvents={schedule.sidebar}
 								leagueMap={leagueMap}
 								types={types}
