@@ -3,36 +3,30 @@
  * can be tested without the Worker runtime. The contract is documented in
  * src/routes/api/api.md.
  */
-import { currentSeason } from "#/features/rankings/season";
 import { ApiError } from "#/lib/api";
 import type { LeaderboardPosition } from "#/types/domain";
 
 export type RankingsQuery = ReturnType<typeof parseRankingsQuery>;
 
 /**
- * Reads the rankings query parameters, defaulting `season` to the current
- * one. Throws a `400` ApiError for a malformed `season` or `playerId`.
+ * Reads the rankings query parameters. Throws a `400` ApiError for a
+ * malformed `playerId`. Only the current season is stored, so a `season`
+ * parameter is ignored like any other unknown one.
  */
-export function parseRankingsQuery(params: URLSearchParams, now = new Date()) {
-	const season = params.get("season") ?? currentSeason(now);
-	if (!/^\d{4}$/.test(season)) {
-		throw new ApiError(400, "invalid_parameter", "Invalid season");
-	}
-
+export function parseRankingsQuery(params: URLSearchParams) {
 	const playerId = params.get("playerId");
 	if (playerId !== null && !/^\d+$/.test(playerId)) {
 		throw new ApiError(400, "invalid_parameter", "Invalid playerId");
 	}
 
 	return {
-		season,
 		playerId: playerId === null ? null : Number(playerId),
 		playerName: params.get("playerName") || null,
 	};
 }
 
 /**
- * Applies the player filters to a season's ranking, keeping each player's
+ * Applies the player filters to the ranking, keeping each player's
  * place in the full ranking. Throws a `404` ApiError when a player filter
  * matches nobody.
  */

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { queryRankings } from "#/db/queries.server";
+import { currentSeason } from "#/features/rankings/season";
 import { handle, json, preflight } from "#/lib/api";
 import { filterRankings, parseRankingsQuery } from "#/lib/rankings-query";
 
@@ -9,9 +10,9 @@ export const Route = createFileRoute("/api/rankings")({
 			GET: ({ request }) =>
 				handle(async () => {
 					const query = parseRankingsQuery(new URL(request.url).searchParams);
-					const ranked = await queryRankings(Number(query.season));
+					const ranked = await queryRankings();
 					return json({
-						season: query.season,
+						season: currentSeason(),
 						rankings: filterRankings(ranked, query),
 					});
 				}),

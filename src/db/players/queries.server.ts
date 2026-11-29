@@ -3,12 +3,11 @@ import { rankPlayers } from "#/features/rankings/ranking";
 import { getDb } from "../client.server";
 import { players } from "./schema";
 
-/** National Rankings, for one season when `season` is given. */
-export async function queryRankings(season?: number) {
+/** National Rankings. The table holds one live ranking, for the current season. */
+export async function queryRankings() {
 	const rows = await getDb()
 		.select({ name: players.name, playerId: players.playerId, cp: players.cp })
-		.from(players)
-		.where(season === undefined ? undefined : eq(players.season, season));
+		.from(players);
 
 	return rankPlayers(rows);
 }

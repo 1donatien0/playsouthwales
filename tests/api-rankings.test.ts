@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { rankPlayers } from "#/features/rankings/ranking";
+import { currentSeason } from "#/features/rankings/season";
 import { ApiError } from "#/lib/api";
 import {
 	filterRankings,
@@ -19,31 +20,38 @@ function assertApiError(run: () => unknown, status: number, code: string) {
 	});
 }
 
-describe("parseRankingsQuery", () => {
-	it("defaults to the season that started last July", () => {
-		const november = new Date("2026-11-28T12:00:00Z");
-		assert.equal(parseRankingsQuery(params(""), november).season, "2027");
+describe("currentSeason", () => {
+	it("is the season that started last July", () => {
+		assert.equal(currentSeason(new Date("2026-11-28T12:00:00Z")), "2027");
 	});
 
-	it("rolls the season over at the start of July in London", () => {
+	it("rolls over at the start of July in London", () => {
 		// 23:30 UTC on 30 June is already 1 July in British Summer Time.
-		const lastOfJune = new Date("2026-06-30T22:30:00Z");
-		const firstOfJuly = new Date("2026-06-30T23:30:00Z");
-		assert.equal(parseRankingsQuery(params(""), lastOfJune).season, "2026");
-		assert.equal(parseRankingsQuery(params(""), firstOfJuly).season, "2027");
+		assert.equal(currentSeason(new Date("2026-06-30T22:30:00Z")), "2026");
+		assert.equal(currentSeason(new Date("2026-06-30T23:30:00Z")), "2027");
+	});
+});
+
+describe("parseRankingsQuery", () => {
+	it("reads every parameter", () => {
+		assert.deepEqual(parseRankingsQuery(params("playerId=42&playerName=Meg")), {
+			playerId: 42,
+			playerName: "Meg",
+		});
 	});
 
-	it("reads every parameter", () => {
-		assert.deepEqual(
-			parseRankingsQuery(params("season=2026&playerId=42&playerName=Meg")),
-			{ season: "2026", playerId: 42, playerName: "Meg" },
-		);
-	});
+	// Only the current season is stored (#238): a season, valid or not, is
+	// ignored like any other unknown parameter.
+	for (const query of ["season=2026", "season=abc", "season="]) {
+		it(`ignores ${query}`, () => {
+			assert.deepEqual(parseRankingsQuery(params(query)), {
+				playerId: null,
+				playerName: null,
+			});
+		});
+	}
 
 	for (const query of [
-		"season=",
-		"season=27",
-		"season=2027a",
 		"playerId=",
 		"playerId=abc",
 		"playerId=1.5",
@@ -67,7 +75,6 @@ describe("filterRankings", () => {
 		{ name: "Dylan Thomas", playerId: 100234, cp: 285 },
 	]);
 	const query = (filters: Partial<RankingsQuery>): RankingsQuery => ({
-		season: "2027",
 		playerId: null,
 		playerName: null,
 		...filters,
@@ -82,7 +89,7 @@ describe("filterRankings", () => {
 		]);
 	});
 
-	it("returns an empty list for a season with no players", () => {
+	it("returns an empty list when no players are ranked", () => {
 		assert.deepEqual(filterRankings([], query({})), []);
 	});
 
