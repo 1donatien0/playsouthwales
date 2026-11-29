@@ -32,3 +32,10 @@ describe("websiteJsonLd", () => {
 		assert.match(root, /children: JSON\.stringify\(websiteJsonLd\)/);
 	});
 });
+
+describe("favicon", () => {
+	it("is linked as an icon from the root head", () => {
+		const root = readFileSync("src/routes/__root.tsx", "utf8");
+		assert.match(root, /rel: "icon", href: "\/favicon\.jpg"/);
+	});
+});
