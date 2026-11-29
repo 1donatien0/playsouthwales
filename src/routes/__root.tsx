@@ -1,6 +1,4 @@
 import { ClerkProvider } from "@clerk/tanstack-react-start";
-import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
 	createRootRoute,
@@ -9,6 +7,8 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { type ReactNode, Suspense } from "react";
 import { Header } from "#/components/Header";
 import { MobileNavBar } from "#/components/MobileNavBar";

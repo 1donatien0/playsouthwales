@@ -11,7 +11,10 @@ describe("isDarkModeCookie", () => {
 
 	it("returns false for a saved light theme in a request Cookie header", () => {
 		const value = encodeURIComponent(JSON.stringify({ darkMode: false }));
-		assert.equal(isDarkModeCookie(`other=1; playwales-settings=${value}`), false);
+		assert.equal(
+			isDarkModeCookie(`other=1; playwales-settings=${value}`),
+			false,
+		);
 	});
 
 	it("returns true for a saved dark theme", () => {

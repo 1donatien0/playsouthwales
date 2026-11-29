@@ -20,7 +20,9 @@ const SettingsContext = createContext<SettingsContextType | undefined>(
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
 	children,
 }) => {
-	const [darkMode, setDarkMode] = useState(() => isDarkModeCookie(document.cookie));
+	const [darkMode, setDarkMode] = useState(() =>
+		isDarkModeCookie(document.cookie),
+	);
 
 	useEffect(() => {
 		writeDarkMode(darkMode);
