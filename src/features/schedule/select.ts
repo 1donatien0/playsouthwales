@@ -32,11 +32,10 @@ export function selectSchedule(
 	const visible = events.filter(
 		(event) => isDateMarker(event) || matchesFilters(event, filters),
 	);
+	const inMonth = visible.filter((event) => event.date.startsWith(month));
 	const calendar = groupByDate(visible);
-	const list = groupByDate(visible.filter((event) => !isDateMarker(event)));
-	const sidebar = day
-		? (calendar[day] ?? [])
-		: visible.filter((event) => event.date.startsWith(month));
+	const list = groupByDate(inMonth.filter((event) => !isDateMarker(event)));
+	const sidebar = day ? (calendar[day] ?? []) : inMonth;
 
 	return { calendar, list, sidebar };
 }
