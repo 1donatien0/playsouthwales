@@ -53,8 +53,8 @@ async function queryMonthsEvents(
 }
 
 /**
- * Events for `month` plus the trailing and leading days of its neighbours,
- * which the calendar's padding cells show.
+ * Events for `month` and the whole of the months either side, whose days
+ * the calendar's padding cells show.
  */
 async function queryGridEvents(
 	month: string,
