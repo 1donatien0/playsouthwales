@@ -1,4 +1,6 @@
 import { ClerkProvider } from "@clerk/tanstack-react-start";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
 	createRootRoute,
@@ -13,7 +15,14 @@ import { MobileNavBar } from "#/components/MobileNavBar";
 import { SuspenseLoader } from "#/components/SuspenseLoader";
 import { SettingsProvider } from "#/context/SettingsContext";
 import { SITE_NAME } from "#/lib/seo";
+import { htmlClassName } from "#/lib/theme";
 import appCss from "#/styles.css?url";
+
+// Server: read the Cookie header of the current request so the first HTML has the saved theme.
+// Client: fall back to document.cookie.
+const readCookieHeader = createIsomorphicFn()
+	.server(() => getRequestHeader("cookie"))
+	.client(() => document.cookie);
 
 export const Route = createRootRoute({
 	head: () => ({
@@ -35,7 +44,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: ReactNode }) {
 	return (
-		<html lang="en" className="dark">
+		<html lang="en" className={htmlClassName(readCookieHeader())}>
 			<head>
 				<HeadContent />
 			</head>

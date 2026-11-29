@@ -1,32 +1,16 @@
 import type React from "react";
 import { createContext, use, useEffect, useState } from "react";
+import { isDarkModeCookie, SETTINGS_COOKIE_NAME } from "#/lib/theme";
 
 interface SettingsContextType {
 	darkMode: boolean;
 	toggleDarkMode: () => void;
 }
 
-const COOKIE_NAME = "playwales-settings";
-
-function readDarkMode(): boolean {
-	try {
-		const entry = document.cookie
-			.split("; ")
-			.find((c) => c.startsWith(`${COOKIE_NAME}=`));
-		if (!entry) return true;
-		const parsed = JSON.parse(
-			decodeURIComponent(entry.slice(COOKIE_NAME.length + 1)),
-		);
-		return parsed.darkMode !== false;
-	} catch {
-		return true;
-	}
-}
-
 function writeDarkMode(darkMode: boolean) {
 	const value = encodeURIComponent(JSON.stringify({ darkMode }));
 	// biome-ignore lint/suspicious/noDocumentCookie: the Cookie Store API is not supported in all browsers, and the cookie is read server-side
-	document.cookie = `${COOKIE_NAME}=${value}; max-age=31536000; path=/; SameSite=Lax`;
+	document.cookie = `${SETTINGS_COOKIE_NAME}=${value}; max-age=31536000; path=/; SameSite=Lax`;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(
@@ -36,7 +20,7 @@ const SettingsContext = createContext<SettingsContextType | undefined>(
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
 	children,
 }) => {
-	const [darkMode, setDarkMode] = useState(readDarkMode);
+	const [darkMode, setDarkMode] = useState(() => isDarkModeCookie(document.cookie));
 
 	useEffect(() => {
 		writeDarkMode(darkMode);
