@@ -44,6 +44,7 @@ function SchedulePage() {
 		navigate({
 			search: (prev) => ({ ...prev, ...patch }),
 			replace: true,
+			resetScroll: false,
 			...options,
 		});
 	const {
