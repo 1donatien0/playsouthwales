@@ -11,57 +11,14 @@ import { withoutNulls } from "../utils";
 import { type EventValues, events } from "./schema";
 
 /**
- * Events for `month` plus the trailing and leading days of its neighbours,
- * which the calendar's padding cells show.
+ * Events dated in the consecutive `months`, with weekly series expanded into
+ * their occurrences.
  */
-async function queryGridEvents(
-	month: string,
+async function queryMonthsEvents(
+	months: string[],
 	includeExcluded: boolean,
-): Promise<ScheduleEvent[]> {
-	const db = getDb();
-	const previous = shiftMonth(month, -1);
-	const next = shiftMonth(month, 1);
-	const gridStart = `${previous}-01`;
-	const gridEnd = `${shiftMonth(next, 1)}-01`;
-
-	const [oneOff, weekly] = await Promise.all([
-		db
-			.select()
-			.from(events)
-			.where(
-				and(
-					eq(events.isRecurring, false),
-					gte(events.date, gridStart),
-					lt(events.date, gridEnd),
-				),
-			),
-		db
-			.select()
-			.from(events)
-			.where(and(eq(events.isRecurring, true), lt(events.date, gridEnd))),
-	]);
-
-	const series = weekly.map(withoutNulls);
-	return sortEventsForSchedule([
-		...oneOff.map(withoutNulls),
-		...[previous, month, next].flatMap((m) =>
-			expandRecurring(series, m, includeExcluded),
-		),
-	]);
-}
-
-/**
- * Events dated in `period` (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`), with weekly
- * events expanded into their occurrences and excluded dates left out.
- */
-export async function queryEventsInPeriod(
-	period: string,
 	leagueId?: number,
 ): Promise<ScheduleEvent[]> {
-	const months =
-		period.length === 4
-			? Array.from({ length: 12 }, (_, i) => shiftMonth(`${period}-01`, i))
-			: [period.slice(0, 7)];
 	const from = `${months[0]}-01`;
 	const to = `${shiftMonth(months[months.length - 1], 1)}-01`;
 	const league =
@@ -87,11 +44,43 @@ export async function queryEventsInPeriod(
 	]);
 
 	const series = weekly.map(withoutNulls);
+	return [
+		...oneOff.map(withoutNulls),
+		...months.flatMap((month) =>
+			expandRecurring(series, month, includeExcluded),
+		),
+	];
+}
+
+/**
+ * Events for `month` plus the trailing and leading days of its neighbours,
+ * which the calendar's padding cells show.
+ */
+async function queryGridEvents(
+	month: string,
+	includeExcluded: boolean,
+): Promise<ScheduleEvent[]> {
+	const months = [shiftMonth(month, -1), month, shiftMonth(month, 1)];
 	return sortEventsForSchedule(
-		[
-			...oneOff.map(withoutNulls),
-			...months.flatMap((month) => expandRecurring(series, month, false)),
-		].filter((event) => eventDateKey(event).startsWith(period)),
+		await queryMonthsEvents(months, includeExcluded),
+	);
+}
+
+/**
+ * Events dated in `period` (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`), with weekly
+ * events expanded into their occurrences and excluded dates left out.
+ */
+export async function queryEventsInPeriod(
+	period: string,
+	leagueId?: number,
+): Promise<ScheduleEvent[]> {
+	const months =
+		period.length === 4
+			? Array.from({ length: 12 }, (_, i) => shiftMonth(`${period}-01`, i))
+			: [period.slice(0, 7)];
+	const inMonths = await queryMonthsEvents(months, false, leagueId);
+	return sortEventsForSchedule(
+		inMonths.filter((event) => eventDateKey(event).startsWith(period)),
 	);
 }
 
