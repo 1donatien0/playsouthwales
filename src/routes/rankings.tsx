@@ -3,17 +3,11 @@ import { Trophy } from "lucide-react";
 import backgroundImage from "#/assets/worlds-banner.png";
 import Leaderboard from "#/features/leaderboard/components/Leaderboard";
 import { getRankings } from "#/features/rankings/rankings.functions";
-import { currentSeason } from "#/features/rankings/season";
-import { optionalString } from "#/lib/search";
 import { pageMeta } from "#/lib/seo";
 import { cn } from "#/lib/utils";
 
 export const Route = createFileRoute("/rankings")({
-	validateSearch: (search): { season?: string } => ({
-		season: optionalString(search.season),
-	}),
-	loaderDeps: ({ search }) => ({ season: search.season ?? currentSeason() }),
-	loader: ({ deps }) => getRankings({ data: deps }),
+	loader: () => getRankings(),
 	head: () =>
 		pageMeta("South Wales Championship Rankings", {
 			path: "/rankings",
@@ -24,9 +18,7 @@ export const Route = createFileRoute("/rankings")({
 });
 
 function RankingsPage() {
-	const { season } = Route.useLoaderDeps();
 	const { seasons, players } = Route.useLoaderData();
-	const navigate = Route.useNavigate();
 
 	return (
 		<div className="flex flex-col gap-2 sm:gap-4">
@@ -81,12 +73,7 @@ function RankingsPage() {
 						</label>
 						<select
 							id="season-select"
-							value={season}
-							onChange={(event) =>
-								navigate({
-									search: (prev) => ({ ...prev, season: event.target.value }),
-								})
-							}
+							defaultValue={seasons[0]}
 							className={cn(
 								"rounded-md border border-border-color bg-bg-card px-3 py-2",
 								"text-sm font-bold text-text-main shadow-xs outline-none",
