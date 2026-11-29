@@ -24,7 +24,7 @@ import { cn } from "#/lib/utils";
 export const Route = createFileRoute("/")({
 	validateSearch: validateScheduleSearch,
 	loaderDeps: ({ search }) => ({ month: search.month ?? currentMonthKey() }),
-	// "Today" is taken on the server and passed down, so SSR and hydration agree.
+	// "Today" comes from loader data, so the server render and hydration agree.
 	loader: async ({ deps }) => ({
 		...(await getSchedule({ data: deps })),
 		today: todayDateKey(),
