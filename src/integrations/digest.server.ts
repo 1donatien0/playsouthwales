@@ -26,12 +26,17 @@ async function loadDigestEvents(
 	for (const league of schedules[0].leagues) {
 		leagues[league.leagueId] = league.name;
 	}
-	const events = schedules
-		.flatMap((schedule) => schedule.events)
-		.filter((event) => {
-			const day = eventDateKey(event);
-			return day >= start && day <= end;
-		});
+	// Each month's schedule also carries its neighbours' events, so the same
+	// event can come back from both queries. Occurrence ids are unique.
+	const unique = new Map(
+		schedules
+			.flatMap((schedule) => schedule.events)
+			.map((event) => [event.id, event]),
+	);
+	const events = [...unique.values()].filter((event) => {
+		const day = eventDateKey(event);
+		return day >= start && day <= end;
+	});
 	return { events, leagues };
 }
 

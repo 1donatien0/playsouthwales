@@ -10,13 +10,19 @@ import { querySets } from "../sets/queries.server";
 import { withoutNulls } from "../utils";
 import { type EventValues, events } from "./schema";
 
-async function queryMonthEvents(
+/**
+ * Events for `month` plus the trailing and leading days of its neighbours,
+ * which the calendar's padding cells show.
+ */
+async function queryGridEvents(
 	month: string,
 	includeExcluded: boolean,
 ): Promise<ScheduleEvent[]> {
 	const db = getDb();
-	const monthStart = `${month}-01`;
-	const nextMonthStart = `${shiftMonth(month, 1)}-01`;
+	const previous = shiftMonth(month, -1);
+	const next = shiftMonth(month, 1);
+	const gridStart = `${previous}-01`;
+	const gridEnd = `${shiftMonth(next, 1)}-01`;
 
 	const [oneOff, weekly] = await Promise.all([
 		db
@@ -25,21 +31,22 @@ async function queryMonthEvents(
 			.where(
 				and(
 					eq(events.isRecurring, false),
-					gte(events.date, monthStart),
-					lt(events.date, nextMonthStart),
+					gte(events.date, gridStart),
+					lt(events.date, gridEnd),
 				),
 			),
 		db
 			.select()
 			.from(events)
-			.where(
-				and(eq(events.isRecurring, true), lt(events.date, nextMonthStart)),
-			),
+			.where(and(eq(events.isRecurring, true), lt(events.date, gridEnd))),
 	]);
 
+	const series = weekly.map(withoutNulls);
 	return sortEventsForSchedule([
 		...oneOff.map(withoutNulls),
-		...expandRecurring(weekly.map(withoutNulls), month, includeExcluded),
+		...[previous, month, next].flatMap((m) =>
+			expandRecurring(series, m, includeExcluded),
+		),
 	]);
 }
 
@@ -94,7 +101,7 @@ export async function querySchedule(
 ): Promise<ScheduleData> {
 	const [allLeagues, monthEvents, monthSets, monthRegs] = await Promise.all([
 		queryLeagues(),
-		queryMonthEvents(month, includeExcluded),
+		queryGridEvents(month, includeExcluded),
 		querySets(month),
 		queryRegs(month),
 	]);
