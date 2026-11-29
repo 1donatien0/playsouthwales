@@ -1,9 +1,26 @@
 {
-  "name": "@playsouthwales/app",
+  "name": "playsouthwales",
   "version": "2.0.0",
   "private": true,
-  "description": "The TanStack Start app for playsouthwales, deployed as a Cloudflare Worker",
+  "description": "An interactive, full-stack league scheduling and management application for South Wales leagues",
+  "keywords": [
+    "tcg",
+    "tanstack-start",
+    "react",
+    "typescript"
+  ],
+  "homepage": "https://github.com/L1UK3/playsouthwales#readme",
+  "bugs": {
+    "url": "https://github.com/L1UK3/playsouthwales/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/L1UK3/playsouthwales.git"
+  },
+  "author": "Luke Enness",
+  "license": "MIT",
   "type": "module",
+  "main": "src/index.ts",
   "imports": {
     "#/*": "./src/*"
   },
@@ -11,6 +28,9 @@
     "dev": "vite dev --port 3000",
     "build": "vite build",
     "preview": "vite preview",
+    "format": "biome format --write",
+    "lint": "biome lint --write",
+    "check": "biome check --write",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test \"tests/**/*.test.ts\" \"src/**/*.test.ts\"",
     "deploy": "npm run build && wrangler deploy",
@@ -56,5 +76,10 @@
     "esbuild@0.28.2": true,
     "workerd@1.20261123.1": true,
     "workerd@1.20261127.1": true
+  },
+  "intent": {
+    "skills": [
+      "*"
+    ]
   }
 }
