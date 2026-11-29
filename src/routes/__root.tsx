@@ -36,7 +36,10 @@ export const Route = createRootRoute({
 					"Events, leagues and championship rankings for TCG and VGC players across South Wales.",
 			},
 		],
-		links: [{ rel: "stylesheet", href: appCss }],
+		links: [
+			{ rel: "icon", href: "/favicon.jpg", type: "image/jpeg" },
+			{ rel: "stylesheet", href: appCss },
+		],
 		scripts: [
 			{
 				type: "application/ld+json",
