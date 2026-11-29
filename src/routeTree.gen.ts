@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as EventsRouteImport } from './routes/events'
 import { Route as LeaguesRouteImport } from './routes/leagues'
 import { Route as RankingsRouteImport } from './routes/rankings'
+import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as AuthedAdminRouteImport } from './routes/_authed/admin'
 import { Route as ApiEventsRouteImport } from './routes/api/events'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -28,6 +30,11 @@ const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LeaguesRoute = LeaguesRouteImport.update({
   id: '/leagues',
   path: '/leagues',
@@ -36,6 +43,11 @@ const LeaguesRoute = LeaguesRouteImport.update({
 const RankingsRoute = RankingsRouteImport.update({
   id: '/rankings',
   path: '/rankings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScheduleRoute = ScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthedAdminRoute = AuthedAdminRouteImport.update({
@@ -66,8 +78,10 @@ const ApiRankingsRoute = ApiRankingsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/events': typeof EventsRoute
   '/leagues': typeof LeaguesRoute
   '/rankings': typeof RankingsRoute
+  '/schedule': typeof ScheduleRoute
   '/admin': typeof AuthedAdminRoute
   '/api/events': typeof ApiEventsRoute
   '/api/health': typeof ApiHealthRoute
@@ -76,8 +90,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/events': typeof EventsRoute
   '/leagues': typeof LeaguesRoute
   '/rankings': typeof RankingsRoute
+  '/schedule': typeof ScheduleRoute
   '/admin': typeof AuthedAdminRoute
   '/api/events': typeof ApiEventsRoute
   '/api/health': typeof ApiHealthRoute
@@ -88,8 +104,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authed': typeof AuthedRouteWithChildren
+  '/events': typeof EventsRoute
   '/leagues': typeof LeaguesRoute
   '/rankings': typeof RankingsRoute
+  '/schedule': typeof ScheduleRoute
   '/_authed/admin': typeof AuthedAdminRoute
   '/api/events': typeof ApiEventsRoute
   '/api/health': typeof ApiHealthRoute
@@ -100,8 +118,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/events'
     | '/leagues'
     | '/rankings'
+    | '/schedule'
     | '/admin'
     | '/api/events'
     | '/api/health'
@@ -110,8 +130,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/events'
     | '/leagues'
     | '/rankings'
+    | '/schedule'
     | '/admin'
     | '/api/events'
     | '/api/health'
@@ -121,8 +143,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authed'
+    | '/events'
     | '/leagues'
     | '/rankings'
+    | '/schedule'
     | '/_authed/admin'
     | '/api/events'
     | '/api/health'
@@ -133,8 +157,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthedRoute: typeof AuthedRouteWithChildren
+  EventsRoute: typeof EventsRoute
   LeaguesRoute: typeof LeaguesRoute
   RankingsRoute: typeof RankingsRoute
+  ScheduleRoute: typeof ScheduleRoute
   ApiEventsRoute: typeof ApiEventsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiLeaguesRoute: typeof ApiLeaguesRoute
@@ -157,6 +183,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/leagues': {
       id: '/leagues'
       path: '/leagues'
@@ -169,6 +202,13 @@ declare module '@tanstack/react-router' {
       path: '/rankings'
       fullPath: '/rankings'
       preLoaderRoute: typeof RankingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schedule': {
+      id: '/schedule'
+      path: '/schedule'
+      fullPath: '/schedule'
+      preLoaderRoute: typeof ScheduleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authed/admin': {
@@ -223,8 +263,10 @@ const AuthedRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthedRoute: AuthedRouteWithChildren,
+  EventsRoute: EventsRoute,
   LeaguesRoute: LeaguesRoute,
   RankingsRoute: RankingsRoute,
+  ScheduleRoute: ScheduleRoute,
   ApiEventsRoute: ApiEventsRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiLeaguesRoute: ApiLeaguesRoute,
