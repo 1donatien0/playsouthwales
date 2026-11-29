@@ -26,6 +26,7 @@ export const Route = createFileRoute("/")({
 	loader: ({ deps }) => getSchedule({ data: deps }),
 	head: () =>
 		pageMeta("Event Schedule", {
+			path: "/",
 			description:
 				"Upcoming TCG and VGC events, local tournaments and leagues across South Wales.",
 		}),
