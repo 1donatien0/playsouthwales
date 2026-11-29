@@ -25,6 +25,7 @@ export const Route = createFileRoute("/leagues")({
 	loader: () => getLeagues(),
 	head: () =>
 		pageMeta("South Wales League Map & Stores", {
+			path: "/leagues",
 			description:
 				"Find local TCG, VGC and GO leagues and stores across South Wales.",
 		}),

@@ -16,6 +16,7 @@ export const Route = createFileRoute("/rankings")({
 	loader: ({ deps }) => getRankings({ data: deps }),
 	head: () =>
 		pageMeta("South Wales Championship Rankings", {
+			path: "/rankings",
 			description:
 				"South Wales National Rankings by official Championship Points for TCG and VGC players.",
 		}),

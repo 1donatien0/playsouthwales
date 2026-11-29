@@ -14,7 +14,7 @@ import { Header } from "#/components/Header";
 import { MobileNavBar } from "#/components/MobileNavBar";
 import { SuspenseLoader } from "#/components/SuspenseLoader";
 import { SettingsProvider } from "#/context/SettingsContext";
-import { SITE_NAME } from "#/lib/seo";
+import { SITE_NAME, websiteJsonLd } from "#/lib/seo";
 import { htmlClassName } from "#/lib/theme";
 import appCss from "#/styles.css?url";
 
@@ -37,6 +37,12 @@ export const Route = createRootRoute({
 			},
 		],
 		links: [{ rel: "stylesheet", href: appCss }],
+		scripts: [
+			{
+				type: "application/ld+json",
+				children: JSON.stringify(websiteJsonLd),
+			},
+		],
 	}),
 	shellComponent: RootDocument,
 	component: RootLayout,

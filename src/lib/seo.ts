@@ -1,13 +1,16 @@
 export const SITE_NAME = "Play! South Wales";
+export const SITE_URL = "https://playsouthwales.uk";
 
 interface PageMetaOptions {
 	description?: string;
 	noindex?: boolean;
+	/** Public path for the canonical link. Omit for pages that are not indexed. */
+	path?: string;
 }
 
 export function pageMeta(
 	title: string,
-	{ description, noindex }: PageMetaOptions = {},
+	{ description, noindex, path }: PageMetaOptions = {},
 ) {
 	return {
 		meta: [
@@ -15,5 +18,13 @@ export function pageMeta(
 			...(description ? [{ name: "description", content: description }] : []),
 			...(noindex ? [{ name: "robots", content: "noindex" }] : []),
 		],
+		links: path ? [{ rel: "canonical", href: `${SITE_URL}${path}` }] : [],
 	};
 }
+
+export const websiteJsonLd = {
+	"@context": "https://schema.org",
+	"@type": "WebSite",
+	name: SITE_NAME,
+	url: SITE_URL,
+};
